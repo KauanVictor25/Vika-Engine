@@ -26,6 +26,9 @@ public class GameEngine {
         this.winCondition = winCondition;
         this.nomeJogo = nomeJogo;
     }
+    public List<Jogador> getJogadores() {
+        return this.jogadores;
+    }
     public void iniciarPartida() {
         Scanner scanner = new Scanner(System.in);
         int indiceAtual = 0;

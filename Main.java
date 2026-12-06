@@ -3,67 +3,75 @@ import java.util.Scanner;
 public class Main {
     private static final Scanner scanner = new Scanner(System.in);
 
-    public static char lerCaractere() {
-        return scanner.nextLine().trim().charAt(0);
-    }
-
     public static String lerString() {
         return scanner.nextLine().trim();
     }
 
     public static int lerInteiro() {
-        return Integer.parseInt(scanner.nextLine().trim());
+        try {
+            return Integer.parseInt(scanner.nextLine().trim());
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
 
     public static void main(String[] args) {
-        // Cria o processador do jogo
-        GameEngine gameEngine = new GameEngine();
+        GameLoader gameLoader = new GameLoader();
+        boolean programaAtivo = true;
 
-        // O .json deve trazer a linha e a coluna
-        int linha = 3;
-        int coluna = 3;
+        while (programaAtivo) {
+            System.out.println("====== VIKA ENGINE ======");
+            System.out.println("1. Jogo da Velha");
+            System.out.println("2. Connect Four");
+            System.out.println("3. Carregar jogo via arquivo JSON (Teste Surpresa)");
+            System.out.println("0. Fechar programa");
+            System.out.print("Selecione uma opção: ");
 
-        // Cria o tabuleiro na memória
-        Tabuleiro tabuleiro = new Tabuleiro(linha, coluna);
+            int acao = lerInteiro();
+            String caminhoJson = null;
 
-        boolean jogoAtivo = true;
-        int acao = 0;
-        while (jogoAtivo) {
-            System.out.println("------ Vika Engine ------");
-            System.out.println("1. Iniciar novo jogo");
-            System.out.println("2. Fechar programa");
-            System.out.print("Ação: ");
-            acao = lerInteiro();
             switch (acao) {
-                // 1. Iniciar novo jogo
                 case 1:
-                    tabuleiro.limparTabuleiro();
-                    // Recebe os dois novos jogadores
-                    int qntdJogadores = 2;
-                    Jogador[] jogador = new Jogador[qntdJogadores];
-                    for (int i = 0; i < qntdJogadores; i++) {
-                        char simbolo = 's';
-                        if (i == 0) simbolo = 'X';
-                        if (i == 1) simbolo = 'O';
-                        System.out.println("--- Jogador " + simbolo + " ---");
-                        System.out.print("Nome: ");
-                        String nome = lerString();
-                        jogador[i] = new Jogador(nome, simbolo);
-                    }
-                    System.out.println("--- Jogadores definidos! ---");
-
-                    // Loop do jogo
-                    gameEngine.iniciarPartida();
-
-                // 2. Fechar programa
+                    caminhoJson = "games/jogo_da_velha.json";
+                    break;
                 case 2:
+                    caminhoJson = "games/connect_four.json";
+                    break;
+                case 3:
+                    System.out.print("Digite o caminho do arquivo JSON (ex: games/novo_jogo.json): ");
+                    caminhoJson = lerString();
+                    break;
+                case 0:
                     System.out.println("Fechando o programa...");
-                    jogoAtivo = false;
-                    break;
-            
+                    programaAtivo = false;
+                    continue;
                 default:
-                    System.out.println("Opção inválida! Digite o número de uma das ações.");
-                    break;
+                    System.out.println("Opção inválida! Digite o número de uma das ações.\n");
+                    continue;
+            }
+
+            try {
+                // Carrega o arquivo JSON, valida regras e monta a GameEngine polimórfica
+                GameEngine gameEngine = gameLoader.carregarJogo(caminhoJson);
+
+                // Personaliza o nome dos jogadores definidos no JSON
+                for (Jogador jogador : gameEngine.getJogadores()) {
+                    System.out.println("--- Jogador '" + jogador.getSimbolo() + "' ---");
+                    System.out.print("Nome: ");
+                    String nome = lerString();
+                    if (!nome.isEmpty()) {
+                        jogador.setNome(nome);
+                    }
+                }
+                System.out.println("--- Jogadores definidos! ---\n");
+
+                // Inicia o loop principal da Engine
+                gameEngine.iniciarPartida();
+
+            } catch (InvalidConfigurationException e) {
+                // Tratamento limpo sem stack trace, conforme exigido na especificação
+                System.out.println("\nErro ao carregar o jogo:");
+                System.out.println(e.getMessage() + "\n");
             }
         }
     }
