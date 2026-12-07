@@ -5,7 +5,10 @@ import src.core.GameEngine;
 import src.core.Jogador;
 import src.exceptions.InvalidConfigurationException;
 import src.loader.GameLoader;
-
+// Ponto de entrada da Vika Engine.
+// Responsável apenas pela interface de menu no terminal, por delegar a leitura
+// e validação do arquivo JSON ao GameLoader e por tratar InvalidConfigurationException
+// de forma amigável (sem exibir stack trace ao usuário).
 public class Main {
     private static final Scanner scanner = new Scanner(System.in);
 

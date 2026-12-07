@@ -10,8 +10,12 @@ import src.rules.WinCondition;
 
 
 public class GameEngine {
+// Componentes encapsulados que formam a partida (Composição)
     private Tabuleiro tabuleiro;
     List<Jogador> jogadores = new ArrayList<Jogador>();
+
+// POLIMORFISMO: A Engine depende apenas das interfaces, sem saber
+    // qual regra concreta está rodando (EmptyPositionRule, GravityColumnRule, etc.).
     private PlacementRule placementRule;
     private WinCondition winCondition;
     private String nomeJogo;
@@ -34,6 +38,8 @@ public class GameEngine {
     public List<Jogador> getJogadores() {
         return this.jogadores;
     }
+    // Controla o ciclo completo da partida: exibe tabuleiro, lê entrada,
+    // delega validação à PlacementRule e verifica vitória ou empate.
     public void iniciarPartida() {
         Scanner scanner = new Scanner(System.in);
         int indiceAtual = 0;
@@ -43,7 +49,7 @@ public class GameEngine {
 
         while (jogoAtivo) {
             tabuleiro.exibirTabuleiro();
-                        
+            // Seleciona o jogador do turno atual na lista dinâmica          
             Jogador jogadorAtual = jogadores.get(indiceAtual);
             System.out.println("Vez de " + jogadorAtual.getNome() + " com a peça '" + jogadorAtual.getSimbolo() + "'");
             
