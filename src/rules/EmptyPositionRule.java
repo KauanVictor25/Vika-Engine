@@ -1,4 +1,9 @@
+package src.rules;
 //Regras de posicionamento relacionado ao jogo da velha
+
+import src.core.Jogada;
+import src.core.Tabuleiro;
+import src.exceptions.InvalidMoveException;
 
 public class EmptyPositionRule  implements PlacementRule{
     @Override 

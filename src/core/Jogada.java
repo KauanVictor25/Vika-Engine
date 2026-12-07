@@ -1,3 +1,4 @@
+package src.core;
 public class Jogada {
     private int linha;
     private int coluna;

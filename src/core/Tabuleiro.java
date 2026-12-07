@@ -1,3 +1,4 @@
+package src.core;
 public class Tabuleiro {
     private int linhas;
     private int colunas;

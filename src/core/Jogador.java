@@ -1,3 +1,4 @@
+package src.core;
 public class Jogador {
     private String nome;
     private char simbolo;

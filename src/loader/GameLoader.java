@@ -1,3 +1,4 @@
+package src.loader;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -6,6 +7,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import src.core.GameEngine;
+import src.core.Jogador;
+import src.core.Tabuleiro;
+import src.exceptions.InvalidConfigurationException;
+import src.rules.AlignmentWinCondition;
+import src.rules.EmptyPositionRule;
+import src.rules.GravityColumnRule;
+import src.rules.PlacementRule;
+import src.rules.WinCondition;
 
 public class GameLoader {
 

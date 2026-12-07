@@ -1,6 +1,11 @@
+package src.core;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Scanner;
+
+import src.exceptions.InvalidMoveException;
+import src.rules.PlacementRule;
+import src.rules.WinCondition;
 
 
 

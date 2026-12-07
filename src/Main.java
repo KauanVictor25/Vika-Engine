@@ -1,4 +1,10 @@
+package src;
 import java.util.Scanner;
+
+import src.core.GameEngine;
+import src.core.Jogador;
+import src.exceptions.InvalidConfigurationException;
+import src.loader.GameLoader;
 
 public class Main {
     private static final Scanner scanner = new Scanner(System.in);
