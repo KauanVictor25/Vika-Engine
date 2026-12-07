@@ -104,6 +104,15 @@ public class GameLoader {
             );
         }
 
+        // Verifica se o campo opcional "count" foi informado no JSON e se bate com a lista de símbolos.
+        Integer quantidadeJogadores = extrairInteiroOpcional(conteudoJson, "count");
+        if (quantidadeJogadores != null && quantidadeJogadores != simbolos.size()) {
+            throw new InvalidConfigurationException(
+                "A quantidade de jogadores ('count': " + quantidadeJogadores +
+                ") não corresponde à quantidade de símbolos informados (" + simbolos.size() + ")."
+            );
+        }
+
         // Cria uma lista vazia para armazenar os objetos Jogador.
         // Cada jogador será criado utilizando um símbolo encontrado no JSON.
         List<Jogador> jogadores = new ArrayList<>();
@@ -167,8 +176,8 @@ public class GameLoader {
         int quantidadeParaVencer = extrairInteiro(conteudoJson, "quantity");
 
         // Cria a condição de vitória correspondente ao tipo informado.
-        // O método recebe o tipo de vitória e a quantidade necessária.
-        WinCondition winCondition = criarWinCondition(tipoVitoria, quantidadeParaVencer);
+        // O método recebe o tipo de vitória, a quantidade necessária e as dimensões do tabuleiro.
+        WinCondition winCondition = criarWinCondition(tipoVitoria, quantidadeParaVencer, linhas, colunas);
 
 
         // 7. MONTAGEM DO TABULEIRO E CRIAÇÃO DA GAME ENGINE
@@ -205,20 +214,22 @@ public class GameLoader {
             );
         }
 
-        // Converte o texto para letras maiúsculas e compara
+        // Converte o texto para letras maiúsculas (sem espaços nas pontas) e compara
         // com as regras de posicionamento disponíveis.
         // O switch permite escolher qual objeto será criado.
-        switch (tipo.toUpperCase()) {
+        switch (tipo.trim().toUpperCase()) {
 
-            // Se o JSON indicar EMPTY_POSITION,
+            // Se o JSON indicar EMPTY_POSITION (ou EMPTY),
             // cria uma regra que permite posicionar peças em posições vazias.
             case "EMPTY_POSITION":
+            case "EMPTY":
                 return new EmptyPositionRule();
 
-            // Se o JSON indicar GRAVITY_COLUMN,
+            // Se o JSON indicar GRAVITY_COLUMN (ou GRAVITY),
             // cria uma regra de posicionamento baseada em gravidade.
             // As peças devem seguir a lógica de queda nas colunas.
             case "GRAVITY_COLUMN":
+            case "GRAVITY":
                 return new GravityColumnRule();
 
             // Se o tipo não corresponder a nenhuma regra conhecida,
@@ -233,9 +244,9 @@ public class GameLoader {
 
     // MÉTODO AUXILIAR: CRIAÇÃO DA CONDIÇÃO DE VITÓRIA
 
-    // Recebe o tipo de vitória e a quantidade necessária para vencer.
+    // Recebe o tipo de vitória, a quantidade necessária para vencer e os limites do tabuleiro.
     // Retorna o objeto que representa a condição de vitória escolhida.
-    private WinCondition criarWinCondition(String tipo, int quantidade)
+    private WinCondition criarWinCondition(String tipo, int quantidade, int linhas, int colunas)
             throws InvalidConfigurationException {
 
         // Verifica se o tipo de condição de vitória foi informado no JSON.
@@ -247,7 +258,7 @@ public class GameLoader {
         }
 
         // Analisa qual condição de vitória foi solicitada.
-        switch (tipo.toUpperCase()) {
+        switch (tipo.trim().toUpperCase()) {
 
             // ALIGNMENT representa uma condição de alinhamento.
             // Exemplo: alinhar 3 símbolos na horizontal, vertical ou diagonal.
@@ -259,6 +270,15 @@ public class GameLoader {
 
                     throw new InvalidConfigurationException(
                         "A quantidade para vencer ('quantity') deve ser maior que zero."
+                    );
+                }
+
+                // Verifica se a quantidade para vencer cabe no tabuleiro configurado.
+                if (quantidade > Math.max(linhas, colunas)) {
+
+                    throw new InvalidConfigurationException(
+                        "A quantidade para vencer (" + quantidade +
+                        ") não pode ser maior que as dimensões do tabuleiro (" + linhas + "x" + colunas + ")."
                     );
                 }
 
@@ -363,6 +383,21 @@ public class GameLoader {
         throw new InvalidConfigurationException(
             "Campo numérico obrigatório '" + chave + "' ausente ou inválido no JSON."
         );
+    }
+
+    // MÉTODO 2B: EXTRAIR UM NÚMERO INTEIRO OPCIONAL
+
+    // Semelhante ao extrairInteiro, mas retorna null caso o campo opcional
+    // não esteja presente no JSON (sem lançar exceção).
+    private Integer extrairInteiroOpcional(String json, String chave) {
+        Pattern pattern = Pattern.compile(
+            "\"" + chave + "\"\\s*:\\s*(-?\\d+)"
+        );
+        Matcher matcher = pattern.matcher(json);
+        if (matcher.find()) {
+            return Integer.parseInt(matcher.group(1));
+        }
+        return null;
     }
 
 
